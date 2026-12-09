@@ -381,12 +381,14 @@ agent() {
 #
 # openssl aes
 #
-
 aes_enc() {
-    echo -n $1 | openssl enc -aes-256-cbc -pbkdf2 -a -salt 
+    { if [ $# -gt 0 ]; then printf '%s' "$1"; else cat; fi; } \
+        | openssl enc -aes-256-cbc -pbkdf2 -salt -a -A
+    echo   # -A leaves no trailing newline
 }
 aes_dec() {
-    echo $1 | openssl enc -aes-256-cbc -pbkdf2 -a -d -salt
+    { if [ $# -gt 0 ]; then printf '%s\n' "$1"; else cat; fi; } \
+        | openssl enc -aes-256-cbc -pbkdf2 -salt -a -A -d
 }
 
 
