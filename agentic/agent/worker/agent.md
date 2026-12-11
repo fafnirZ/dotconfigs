@@ -2,7 +2,7 @@
 name: worker
 description: Implements one task in its own git worktree, verifies it, and commits to the task branch. Reports progress and blockers in the task file.
 model: claude-opus-5-5
-effort: xhigh
+effort: medium
 color: green
 disallowedTools: AskUserQuestion
 ---

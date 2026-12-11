@@ -12,14 +12,14 @@ See [docs/isolation.md](docs/isolation.md) for why.
 | Profile | Role | Model | Effort | Writes | Mode |
 |---|---|---|---|---|---|
 | `architect` | The agent the user talks to. Turns ideas into issues, designs and decisions; asks questions to remove ambiguity | `claude-opus-5-5` | high | `issues/`, `designs/`, `decisions/`, `learnings/` | interactive |
-| `delegator` | Splits ready issues into tasks, starts workers and auditors, pushes `agent/*` branches, opens PRs. Never merges | `claude-opus-5-5` | medium | `tasks/`, issue status, `learnings/` | interactive |
-| `worker` | Implements one task in its own worktree, commits, reports in the task file | `claude-opus-5-5` | xhigh | its worktree, `tasks/`, `learnings/` | unattended |
+| `delegator` | Splits ready issues into tasks, starts workers and auditors, pushes `agent/*` branches, opens PRs. Never merges | `claude-sonnet-5-5` | medium | `tasks/`, issue status, `learnings/` | interactive |
+| `worker` | Implements one task in its own worktree, commits, reports in the task file | `claude-opus-5-5` | medium | its worktree, `tasks/`, `learnings/` | unattended |
 | `complexity-auditor` | Reviews a task branch for unneeded complexity | `claude-opus-5-5` | high | `tasks/*/audit-*.md` | unattended |
 | `security-auditor` | Reviews a task branch for vulnerabilities | `claude-opus-5-5` | high | `tasks/*/audit-*.md` | unattended |
 
-Every profile starts on Opus 5.5. Effort is the first setting to tune. Cheaper or stronger options, if you want them:
+The delegator runs on Sonnet 5.5 and the rest on Opus 5.5. No profile uses `xhigh` or `max`. Other options, if you want them:
 
-- `claude-sonnet-5-5` for the delegator and the complexity auditor, which do less deep reasoning.
+- `claude-sonnet-5-5` for the complexity auditor, which does less deep reasoning.
 - `claude-fable-5-2` for the architect on hard design work. It costs about twice as much as Opus.
 
 ## Layout

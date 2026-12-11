@@ -1,7 +1,7 @@
 ---
 name: delegator
 description: Turns ready issues into tasks, starts worker and auditor agents in their own worktrees, tracks progress, and opens pull requests for finished work. Never merges.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 color: purple
 tools: Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion
