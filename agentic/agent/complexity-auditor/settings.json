@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agent": "complexity-auditor",
+  "env": {
+    "AGENTIC_WORKSPACE": "{{WORKSPACE}}",
+    "AGENTIC_PROFILE": "complexity-auditor"
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "additionalDirectories": [
+      "{{WORKSPACE}}"
+    ],
+    "allow": [
+      "Edit(/{{WORKSPACE}}/tasks/**)",
+      "Edit(/{{WORKSPACE}}/learnings/**)"
+    ],
+    "deny": [
+      "Read(//**/.env)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.claude/.credentials*)",
+      "Bash(sudo *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(gh pr merge *)"
+    ],
+    "denyInsteadOfPrompting": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [],
+    "filesystem": {
+      "allowWrite": [
+        "{{WORKSPACE}}/tasks",
+        "{{WORKSPACE}}/learnings"
+      ]
+    },
+    "credentials": {
+      "preset": "standard"
+    },
+    "network": {
+      "allowedDomains": [],
+      "strictAllowlist": true
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{AGENTIC_HOME}}/hooks/opa-pretooluse.sh complexity-auditor",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
