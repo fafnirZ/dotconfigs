@@ -53,13 +53,45 @@ cmd(pattern) if regex.match(pattern, command)
 
 # --- secrets ---------------------------------------------------------------
 
-secret_path_re := `(^|/)(\.env(\.[^/]*)?|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519)[^/]*|[^/]+\.(pem|key|p12|pfx))$|/\.(ssh|aws|gnupg|docker|kube)/|/\.config/(gh|gcloud)/|/\.claude/\.credentials`
-
-secret_example_re := `\.(example|sample|template)$`
-
-is_secret_path(p) if {
-	regex.match(secret_path_re, p)
-	not regex.match(secret_example_re, p)
+# File paths that hold credentials. Each pattern is matched against the absolute path.
+secret_path_patterns := {
+	`(^|/)\.env(\.[^/]*)?$`, # .env, .env.local, ...
+	`(^|/)\.netrc$`,
+	`(^|/)\.pypirc$`,
+	`(^|/)id_(rsa|dsa|ecdsa|ed25519)[^/]*$`, # ssh private keys
+	`\.(pem|key|p12|pfx)$`, # certificates and keys
+	`/\.ssh/`,
+	`/\.aws/`,
+	`/\.gnupg/`,
+	`/\.docker/`,
+	`/\.kube/`,
+	`/\.config/gh/`,
+	`/\.config/gcloud/`,
+	`/\.claude/\.credentials`,
 }
 
-secret_cmd_re := `(^|[\s'"=:/])\.env(\s|$|['";|&])|id_(rsa|dsa|ecdsa|ed25519)|\.ssh/|\.aws/(credentials|config)|\.config/gh/|\.netrc|\.claude/\.credentials`
+# Templates that look like secrets but aren't, e.g. .env.example.
+secret_example_pattern := `\.(example|sample|template)$`
+
+is_secret_path(p) if {
+	some pattern in secret_path_patterns
+	regex.match(pattern, p)
+	not regex.match(secret_example_pattern, p)
+}
+
+# The same secrets, as they appear inside a shell command.
+secret_cmd_patterns := {
+	`(^|[\s'"=:/])\.env(\s|$|['";|&])`, # .env as a word, not .envrc or foo.environment
+	`(^|[\s'"=:/])\.netrc\b`,
+	`id_(rsa|dsa|ecdsa|ed25519)`,
+	`\.ssh/`,
+	`\.aws/(credentials|config)`,
+	`\.config/gh/`,
+	`\.config/gcloud/`,
+	`\.claude/\.credentials`,
+}
+
+is_secret_cmd if {
+	some pattern in secret_cmd_patterns
+	cmd(pattern)
+}

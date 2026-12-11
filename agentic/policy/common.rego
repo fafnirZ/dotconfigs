@@ -34,7 +34,7 @@ deny contains msg if {
 # --- shell -----------------------------------------------------------------
 
 deny contains "secret file referenced in shell command" if {
-	lib.cmd(lib.secret_cmd_re)
+	lib.is_secret_cmd
 }
 
 deny contains "sudo is not available to agents" if {

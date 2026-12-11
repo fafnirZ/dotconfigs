@@ -24,6 +24,7 @@
       "Read(~/.aws/**)",
       "Read(~/.gnupg/**)",
       "Read(~/.config/gh/**)",
+      "Read(~/.config/gcloud/**)",
       "Read(~/.claude/.credentials*)",
       "Bash(sudo *)",
       "Bash(git push --force *)",

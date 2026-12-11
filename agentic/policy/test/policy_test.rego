@@ -31,6 +31,8 @@ cases := [
 	{"n": "read secret", "p": "worker", "t": "Read", "i": file("/r/worker/.env"), "want": "deny"},
 	{"n": "read env example", "p": "worker", "t": "Read", "i": file("/r/worker/.env.example"), "want": "none"},
 	{"n": "read ssh key", "p": "architect", "t": "Read", "i": file("/home/u/.ssh/id_ed25519"), "want": "deny"},
+	{"n": "read gcloud", "p": "security-auditor", "t": "Read", "i": file("/home/u/.config/gcloud/credentials.db"), "want": "deny"},
+	{"n": "cat gcloud", "p": "architect", "t": "Bash", "i": bash("cat ~/.config/gcloud/application_default_credentials.json"), "want": "deny"},
 	{"n": "cat secret", "p": "worker", "t": "Bash", "i": bash("cat .env"), "want": "deny"},
 	{"n": "sudo", "p": "worker", "t": "Bash", "i": bash("sudo apt install x"), "want": "deny"},
 	{"n": "rm root", "p": "worker", "t": "Bash", "i": bash("rm -rf /"), "want": "deny"},
