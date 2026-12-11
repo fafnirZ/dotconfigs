@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "agent": "architect",
+  "env": {
+    "AGENTIC_WORKSPACE": "{{WORKSPACE}}",
+    "AGENTIC_PROFILE": "architect"
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "disableBypassPermissionsMode": "disable",
+    "additionalDirectories": [
+      "{{WORKSPACE}}"
+    ],
+    "allow": [
+      "Edit(/{{WORKSPACE}}/issues/**)",
+      "Edit(/{{WORKSPACE}}/designs/**)",
+      "Edit(/{{WORKSPACE}}/decisions/**)",
+      "Edit(/{{WORKSPACE}}/learnings/**)",
+      "WebSearch",
+      "Bash(agentic-issue *)"
+    ],
+    "deny": [
+      "Read(//**/.env)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.claude/.credentials*)",
+      "Bash(sudo *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(gh pr merge *)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "agentic-issue *"
+    ],
+    "filesystem": {
+      "allowWrite": [
+        "{{WORKSPACE}}/issues",
+        "{{WORKSPACE}}/designs",
+        "{{WORKSPACE}}/decisions",
+        "{{WORKSPACE}}/learnings"
+      ]
+    },
+    "credentials": {
+      "preset": "standard"
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com"
+      ],
+      "strictAllowlist": true
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{AGENTIC_HOME}}/hooks/opa-pretooluse.sh architect",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}

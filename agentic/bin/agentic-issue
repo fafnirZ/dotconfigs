@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# GitHub issues on the registered repository, for the architect.
+#
+#   agentic-issue create <NNNN>    from issues/<NNNN>-*.md: title from front matter, body after it
+#   agentic-issue view <number>
+#   agentic-issue list
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+usage="usage: agentic-issue <create NNNN | view <number> | list>"
+load_repo
+repo="$(github_repo)"
+
+case "${1:-}:$#" in
+create:2)
+	[[ $2 =~ ^[0-9]{1,6}$ ]] || die "bad issue id: $2"
+	file=""
+	for f in "$WS/issues/$2"-*.md; do
+		[[ -e $f ]] || continue
+		[[ -z $file ]] || die "more than one issues/$2-*.md"
+		file="$f"
+	done
+	[[ -n $file ]] || die "no issues/$2-*.md"
+	title="$(awk 'NR==1 && $0=="---" {fm=1; next} fm && $0=="---" {exit} fm && sub(/^title:[[:space:]]*/, "") {print; exit}' "$file")"
+	[[ -n $title ]] || die "$file has no title in its front matter"
+	cd /
+	awk 'NR==1 && $0=="---" {fm=1; next} fm {if ($0=="---") fm=0; next} {print}' "$file" |
+		gh issue create --repo "$repo" --title "$title" --body-file -
+	;;
+view:2)
+	[[ $2 =~ ^[0-9]{1,7}$ ]] || die "bad issue number: $2"
+	cd /
+	gh issue view "$2" --repo "$repo" --comments
+	;;
+list:1)
+	cd /
+	gh issue list --repo "$repo" --limit 50
+	;;
+*) die "$usage" ;;
+esac
