@@ -18,13 +18,31 @@ deny contains "delegator does not write code; assign a worker" if {
 	lib.cmd(`\bgit\s+(commit|merge|rebase|cherry-pick|am|apply)\b`)
 }
 
-deny contains "delegator only pushes agent/* branches" if {
+wrappers := {"agentic-spawn", "agentic-push", "agentic-pr", "agentic-cleanup"}
+
+deny contains "push with agentic-push <task-id>" if {
 	lib.cmd(`\bgit\b.*\bpush\b`)
-	not lib.cmd(`^\s*git\s+push(\s+(-u|--set-upstream))?\s+origin\s+agent/[A-Za-z0-9._/-]+\s*$`)
 }
 
-ask contains "removes a worktree" if {
-	lib.cmd(`\bgit\s+worktree\s+(remove|prune)\b`)
+deny contains "start agents with agentic-spawn <profile> <task-id>" if {
+	lib.cmd(`(^|[\s;&|(])(tmux|claude)(\s|$)`)
+}
+
+deny contains "manage worktrees with agentic-spawn and agentic-cleanup" if {
+	lib.cmd(`\bgit\s+worktree\s+(add|remove|prune|move)\b`)
+}
+
+deny contains "use agentic-pr for pull requests" if {
+	lib.cmd(`\bgh\s`)
+}
+
+ask contains "opens a pull request, visible on GitHub" if {
+	lib.wrapper_call("agentic-pr")
+	lib.cmd(`^\s*agentic-pr create\b`)
+}
+
+ask contains "removes a task's worktrees" if {
+	lib.wrapper_call("agentic-cleanup")
 }
 
 ask contains "deletes a branch" if {

@@ -51,6 +51,25 @@ ws(sub) := concat("/", [input.workspace, sub])
 # (aliases, eval, scripts); the OS sandbox is the hard boundary, this is a tripwire.
 cmd(pattern) if regex.match(pattern, command)
 
+# --- wrappers ----------------------------------------------------------------
+
+# The agentic-* wrappers in bin/ are the only commands that run outside the OS
+# sandbox. Each must be the whole command, with arguments of this shape, so
+# nothing can be chained to it, piped into it or set in its environment.
+task_id := `[a-z0-9][a-z0-9_-]{0,62}`
+
+wrapper_args := {
+	"agentic-spawn": sprintf(`(worker|security-auditor|complexity-auditor) %s`, [task_id]),
+	"agentic-push": task_id,
+	"agentic-pr": sprintf(`(create|state) %s`, [task_id]),
+	"agentic-cleanup": task_id,
+	"agentic-issue": `(create [0-9]{1,6}|view [0-9]{1,7}|list)`,
+}
+
+uses_wrapper(w) if cmd(sprintf(`(^|[^A-Za-z0-9_-])%s([^A-Za-z0-9_-]|$)`, [w]))
+
+wrapper_call(w) if cmd(sprintf(`^\s*%s %s\s*$`, [w, wrapper_args[w]]))
+
 # --- secrets ---------------------------------------------------------------
 
 # File paths that hold credentials. Each pattern is matched against the absolute path.

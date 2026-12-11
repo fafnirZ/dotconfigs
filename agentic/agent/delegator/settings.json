@@ -14,7 +14,11 @@
     "allow": [
       "Edit(/{{WORKSPACE}}/tasks/**)",
       "Edit(/{{WORKSPACE}}/issues/**)",
-      "Edit(/{{WORKSPACE}}/learnings/**)"
+      "Edit(/{{WORKSPACE}}/learnings/**)",
+      "Bash(agentic-spawn *)",
+      "Bash(agentic-push *)",
+      "Bash(agentic-pr *)",
+      "Bash(agentic-cleanup *)"
     ],
     "deny": [
       "Read(//**/.env)",
@@ -36,10 +40,10 @@
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": [
-      "gh *",
-      "git push *",
-      "git worktree *",
-      "tmux *"
+      "agentic-spawn *",
+      "agentic-push *",
+      "agentic-pr *",
+      "agentic-cleanup *"
     ],
     "filesystem": {
       "allowWrite": [

@@ -23,4 +23,13 @@ deny contains "architect does not start agents; hand ready issues to the delegat
 	lib.cmd(`(^|[\s;&|(])(tmux|claude)(\s|$)`)
 }
 
-ask := set()
+wrappers := {"agentic-issue"}
+
+deny contains "use agentic-issue for GitHub issues" if {
+	lib.cmd(`\bgh\s`)
+}
+
+ask contains "opens an issue, visible on GitHub" if {
+	lib.wrapper_call("agentic-issue")
+	lib.cmd(`^\s*agentic-issue create\b`)
+}

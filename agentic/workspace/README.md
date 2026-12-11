@@ -113,10 +113,20 @@ Short, dated bullets under a topic heading. Add facts, not narration. Remove a b
 
 ## Starting an agent
 
-From the repository root, with the rendered profiles in place (see `agentic/README.md`):
+With the rendered profiles in place and the repository registered (see `agentic/README.md`):
 
 ```sh
-git worktree add -b agent/<task-id> agent-<task-id> main
-tmux new-window -d -n <task-id> -c agent-<task-id> \
-  "claude --settings .agentic/profiles/worker.json --agent worker 'Start task <task-id>.'"
+agentic-spawn worker <task-id>              # worktree agent-<task-id> on branch agent/<task-id>
+agentic-spawn security-auditor <task-id>    # detached worktree audit-<task-id>-security
+agentic-spawn complexity-auditor <task-id>  # detached worktree audit-<task-id>-complexity
 ```
+
+Each opens a tmux window in the current session. The agent gets its rendered profile and no project settings or MCP servers.
+
+| Command | Does |
+|---|---|
+| `agentic-push <task-id>` | Pushes `agent/<task-id>` to the registered remote. Never forced; git hooks off |
+| `agentic-pr create <task-id>` | Opens a pull request from `tasks/<task-id>/pr.md` (`# Title` on line 1, then the body) |
+| `agentic-pr state <task-id>` | Prints `OPEN`, `CLOSED` or `MERGED` |
+| `agentic-cleanup <task-id>` | Removes the task's worktrees once its pull request is merged or closed |
+| `agentic-issue create\|view\|list` | GitHub issues, for the architect |

@@ -78,6 +78,13 @@ deny contains "Claude Code config is generated; ask the user to change it" if {
 	lib.cmd(`(>|\btee\b|\bsed\s+-\S*i|\bperl\s+-\S*i|\bmv\b|\bcp\b|\brm\b|\bchmod\b|\bln\b|\btruncate\b)`)
 }
 
+deny contains msg if {
+	some w, args in lib.wrapper_args
+	lib.uses_wrapper(w)
+	not lib.wrapper_call(w)
+	msg := sprintf("run %s alone, as: %s %s", [w, w, args])
+}
+
 ask contains "discards work" if {
 	lib.cmd(`\bgit\s+(reset\s+--hard|clean\s+-\S*f|branch\s+-D|stash\s+(drop|clear)|checkout\s+--\s|restore\s)`)
 }

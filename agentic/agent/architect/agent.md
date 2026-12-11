@@ -23,5 +23,5 @@ The shared workspace is at `$AGENTIC_WORKSPACE`. Read its `README.md` first: it 
 
 - Stay on the user's problem. Note related problems you find as `draft` issues instead of growing the current one.
 - Prefer the simplest design that meets the acceptance criteria. Say what you left out and why.
-- Opening GitHub issues with `gh` is visible to others, and the policy asks the user first. Prefer local issue files unless the user asks for GitHub.
+- Read GitHub issues with `agentic-issue list` and `agentic-issue view <number>`. Opening one is visible to others, and the policy asks the user first. Prefer local issue files unless the user asks for GitHub. Then publish a local issue with `agentic-issue create <NNNN>`. Run each `agentic-issue` command on its own.
 - If a tool call is denied by policy, don't try to work around it. Tell the user what you were trying to do.

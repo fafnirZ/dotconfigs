@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Start a worker or auditor for one task, in its own worktree and tmux window.
+#
+#   agentic-spawn worker <task-id>              worktree agent-<id> on branch agent/<id>
+#   agentic-spawn security-auditor <task-id>    detached worktree audit-<id>-security
+#   agentic-spawn complexity-auditor <task-id>  detached worktree audit-<id>-complexity
+#
+# The new agent runs with its rendered profile and nothing else: project and
+# local settings and MCP servers are not loaded, and the worktree may not differ
+# from main under .claude/ or .mcp.json, where Claude Code finds agents and hooks.
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+[[ $# -eq 2 ]] || die "usage: agentic-spawn <worker|security-auditor|complexity-auditor> <task-id>"
+profile="$1" id="$2"
+check_id "$id"
+load_repo
+[[ -f $WS/tasks/$id/task.md ]] || die "no task file tasks/$id/task.md"
+
+branch="agent/$id"
+case "$profile" in
+worker) wt="$REPO/agent-$id" window="$id" prompt="Start task $id." ;;
+security-auditor) wt="$REPO/audit-$id-security" window="$id-sec" prompt="Audit task $id." ;;
+complexity-auditor) wt="$REPO/audit-$id-complexity" window="$id-cx" prompt="Audit task $id." ;;
+*) die "unknown profile: $profile" ;;
+esac
+
+settings="$WS/profiles/$profile.json"
+cmp -s "$settings" <(render_profile "$profile") ||
+	die "$settings doesn't match its template; render it again (agentic/README.md)"
+
+has_branch() { safe_git "$BARE" show-ref --verify --quiet "refs/heads/$1"; }
+
+if [[ $profile == worker ]]; then
+	if [[ ! -d $wt ]]; then
+		if has_branch "$branch"; then
+			safe_git "$BARE" worktree add "$wt" "$branch"
+		else
+			base="$(task_base "$id")"
+			safe_git "$BARE" worktree add -b "$branch" "$wt" "$base"
+		fi
+	fi
+else
+	has_branch "$branch" || die "no branch $branch to audit"
+	if [[ -d $wt ]]; then
+		safe_git "$wt" checkout --quiet --detach "$branch"
+	else
+		safe_git "$BARE" worktree add --detach "$wt" "$branch"
+	fi
+fi
+
+safe_git "$wt" diff --quiet "refs/heads/$TRUSTED_BASE" -- .claude .mcp.json ||
+	die "$wt differs from $TRUSTED_BASE under .claude/ or .mcp.json; review it by hand"
+untracked="$(safe_git "$wt" ls-files --others -- .claude .mcp.json)"
+[[ -z $untracked ]] || die "$wt has untracked files under .claude/ or .mcp.json: $untracked"
+
+tmux new-window -d -n "$window" -c "$wt" -- \
+	claude --settings "$settings" --setting-sources user --strict-mcp-config --agent "$profile" "$prompt"
+echo "started $profile for $id in tmux window $window ($wt)"

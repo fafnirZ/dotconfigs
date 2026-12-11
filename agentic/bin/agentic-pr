@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The pull request for agent/<task-id>, on the registered GitHub repository.
+#
+#   agentic-pr create <task-id>   title and body from tasks/<id>/pr.md ("# Title" on line 1)
+#   agentic-pr state <task-id>    prints OPEN, CLOSED or MERGED
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+usage="usage: agentic-pr <create|state> <task-id>"
+[[ $# -eq 2 ]] || die "$usage"
+action="$1" id="$2"
+check_id "$id"
+load_repo
+repo="$(github_repo)"
+cd / # keep gh away from local git config
+
+case "$action" in
+create)
+	file="$WS/tasks/$id/pr.md"
+	[[ -f $file ]] || die "write $file first: '# Title' on line 1, then the body"
+	title="$(head -n1 "$file")"
+	[[ $title == "# "* ]] || die "$file must start with '# Title'"
+	title="${title#\# }"
+	((${#title} <= 120)) || die "title is over 120 characters"
+	base="$(task_base "$id")"
+	tail -n +2 "$file" | gh pr create --repo "$repo" --head "agent/$id" --base "$base" --title "$title" --body-file -
+	;;
+state)
+	gh pr view "agent/$id" --repo "$repo" --json state --jq .state
+	;;
+*) die "$usage" ;;
+esac

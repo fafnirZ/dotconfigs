@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Push agent/<task-id> to the registered remote. One branch, never forced.
+#
+#   agentic-push <task-id>
+#
+# Git hooks don't run: the repository's hooks are not trusted.
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+[[ $# -eq 1 ]] || die "usage: agentic-push <task-id>"
+check_id "$1"
+load_repo
+
+ref="refs/heads/agent/$1"
+safe_git "$BARE" show-ref --verify --quiet "$ref" || die "no branch agent/$1"
+safe_git "$BARE" push "$PUSH_URL" "$ref:$ref"

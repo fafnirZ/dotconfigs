@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Remove a task's worktrees once its pull request is merged or closed.
+#
+#   agentic-cleanup <task-id>
+#
+# Never forces: a worktree with uncommitted changes stays, and git says why.
+# Branches are kept.
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+[[ $# -eq 1 ]] || die "usage: agentic-cleanup <task-id>"
+id="$1"
+check_id "$id"
+load_repo
+repo="$(github_repo)"
+
+state="$(cd / && gh pr view "agent/$id" --repo "$repo" --json state --jq .state)"
+case "$state" in
+MERGED | CLOSED) ;;
+*) die "pull request for agent/$id is $state; clean up after it's merged or closed" ;;
+esac
+
+for wt in "$REPO/agent-$id" "$REPO/audit-$id-security" "$REPO/audit-$id-complexity"; do
+	if [[ -d $wt ]]; then
+		safe_git "$BARE" worktree remove "$wt"
+		echo "removed $wt"
+	fi
+done

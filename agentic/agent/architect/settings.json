@@ -16,7 +16,8 @@
       "Edit(/{{WORKSPACE}}/designs/**)",
       "Edit(/{{WORKSPACE}}/decisions/**)",
       "Edit(/{{WORKSPACE}}/learnings/**)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(agentic-issue *)"
     ],
     "deny": [
       "Read(//**/.env)",
@@ -38,7 +39,7 @@
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": [
-      "gh *"
+      "agentic-issue *"
     ],
     "filesystem": {
       "allowWrite": [
